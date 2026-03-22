@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Divination Room</title>
+  
+  <!-- This links to your EXISTING style.css file to get the nav styles -->
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+    /* === PAGE STYLES === */
+    body {
+      /* Dark, magical background */
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: #ccc;
+      font-family: 'Inter', sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* We need to re-style the nav for this page */
+    .main-nav {
+      margin-top: 30px;
+    }
+    /* We set the 'Divination' link to 'active' on this page */
+    .main-nav .nav-link[href="divination.html"] {
+      color: #fff;
+      font-weight: 700;
+      border-color: #D4AF37;
+    }
+    .main-nav .nav-link[href="index.html"] {
+      color: #aaa; /* Reset the 'Profiles' link */
+      font-weight: 500;
+      border-color: #444;
+    }
+
+    .divination-room {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .divination-room h1 {
+      font-size: 2.5rem;
+      color: #f0f0f0;
+      font-weight: 500;
+    }
+    
+    /* === CRYSTAL BALL CONTAINER === */
+    .crystal-ball-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 30px;
+    }
+    
+    /* The 3D Glass Ball */
+    .ball {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden; /* This is crucial */
+      z-index: 10;
+      
+      /* Base: A dark purple-ish glass */
+      background: radial-gradient(circle, rgba(50, 0, 80, 0.3), rgba(0,0,0,0.8) 70%);
+      
+      /* Glass Shine (top-left) */
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.5),
+                  inset 10px 10px 30px rgba(255, 255, 255, 0.1),
+                  0 0 30px rgba(180, 150, 255, 0.3), /* Outer glow */
+                  0 0 60px rgba(180, 150, 255, 0.2);
+    }
+    
+    /* The 3D Stand (created with pseudo-elements) */
+    .crystal-ball-container::before {
+      content: '';
+      width: 100px;
+      height: 30px;
+      background: #2a2a2a;
+      border-radius: 50%;
+      position: relative;
+      top: 15px; /* Sits under the ball */
+      z-index: 5;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+    .crystal-ball-container::after {
+      content: '';
+      width: 150px;
+      height: 20px;
+      background: #1a1a1a;
+      border-radius: 10px;
+      position: relative;
+      top: 10px; /* Sits under the ring */
+      z-index: 4;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    
+    /* === THE MIST (MORE VISIBLE & MOVING) === */
+    .mist-container {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transition: opacity 0.5s ease-in-out;
+    }
+    
+    .mist {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      mix-blend-mode: screen; /* Blends the layers nicely */
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    
+    /* We use 3 layers of mist, all moving differently */
+    .mist-1 {
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4), transparent 70%);
+      animation-name: swirl-1;
+      animation-duration: 8s;
+      animation-direction: alternate;
+    }
+    
+    .mist-2 {
+      background: radial-gradient(circle at 70% 50%, rgba(200, 180, 255, 0.35), transparent 70%);
+      animation-name: swirl-2;
+      animation-duration: 10s;
+      animation-direction: reverse;
+    }
+    
+    .mist-3 {
+      background: radial-gradient(circle at 50% 80%, rgba(180, 220, 255, 0.3), transparent 70%);
+      animation-name: swirl-1;
+      animation-duration: 12s;
+    }
+    
+    /* --- The Animations --- */
+    @keyframes swirl-1 {
+      from { transform: rotate(0deg) scale(1) translateX(0); }
+      to   { transform: rotate(360deg) scale(1.3) translateX(20px); }
+    }
+    @keyframes swirl-2 {
+      from { transform: rotate(0deg) scale(1.2) translateY(0); }
+      to   { transform: rotate(360deg) scale(0.9) translateY(15px); }
+    }
+
+    /* --- Interaction Classes (Controlled by JS) --- */
+    .mist-container.is-swirling .mist {
+      /* Speeds up the animation when clicked */
+      animation-duration: 1s !important;
+    }
+    
+    .mist-container.is-hidden {
+      opacity: 0;
+    }
+    
+    
+    /* === THE FORTUNE TEXT === */
+    .fortune-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 600;
+      text-shadow: 0 0 10px #fff, 0 0 20px #D4AF37;
+      opacity: 0;
+      width: 80%;
+      transition: all 1s cubic-bezier(0.18, 0.89, 0.32, 1.28); /* Nice bouncy fade */
+      z-index: 11;
+      pointer-events: none; /* Can't be clicked */
+    }
+    
+    .fortune-text.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    
+    
+    /* === THE BUTTON === */
+    #fortune-button {
+      margin-top: 40px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #e0e0e0;
+      background-color: #2a2a2a;
+      border: 2px solid #555;
+      border-radius: 8px;
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    #fortune-button:hover {
+      background-color: #3a3a3a;
+      border-color: #D4AF37;
+      color: #fff;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    #fortune-button:disabled {
+      background-color: #1a1a1a;
+      border-color: #333;
+      color: #555;
+      cursor: not-allowed;
+      transform: translateY(0);
+      box-shadow: none;
+    }
+    
+  </style>
+</head>
+<body>
+
+  <!-- 1. The Navigation Menu -->
+  <!-- This uses the styles from your style.css file -->
+  <nav class="main-nav">
+    <a href="index.html" class="nav-link">Profiles</a>
+    <a href="divination.html" class="nav-link">Divination Room</a>
+  </nav>
+
+  <!-- 2. The Page Content -->
+  <div class="divination-room">
+    <h1>The Divination Room</h1>
+    
+    <div class="crystal-ball-container">
+      <div class="ball">
+        
+        <!-- The Mist -->
+        <div class="mist-container" id="mist-container">
+          <div class="mist mist-1"></div>
+          <div class="mist mist-2"></div>
+          <div class="mist mist-3"></div>
+        </div>
+        
+        <!-- The Fortune -->
+        <div class="fortune-text" id="fortune-text">
+          Your future is bright.
+        </div>
+        
+      </div>
+    </div>
+    
+    <button id="fortune-button">See Your Fortune</button>
+  </div>
+
+  
+  <!-- 3. The JavaScript -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      
+      // Get the elements
+      const fortuneButton = document.getElementById("fortune-button");
+      const mistContainer = document.getElementById("mist-container");
+      const fortuneText = document.getElementById("fortune-text");
+      
+      // A list of fortunes
+      const fortunes = [
+        "A great opportunity will reveal itself soon.",
+        "Your creativity will lead you to success.",
+        "Do not be afraid to take a new path.",
+        "An unexpected ally will provide help.",
+        "Patience now will lead to great rewards.",
+        "A hidden truth will soon come to light.",
+        "Your hard work is about to pay off.",
+        "Look for the magic in the everyday."
+      ];
+      
+      let isBusy = false; // Prevents spam-clicking
+
+      // Listen for the button click
+      fortuneButton.addEventListener("click", function() {
+        if (isBusy) return; // Stop if already running
+        
+        isBusy = true;
+        fortuneButton.disabled = true;
+        
+        // 1. Make the mist swirl faster
+        mistContainer.classList.add("is-swirling");
+        
+        // 2. After 2 seconds, hide the mist and show a fortune
+        setTimeout(function() {
+          // Hide mist
+          mistContainer.classList.add("is-hidden");
+          
+          // Pick a random fortune
+          const randomIndex = Math.floor(Math.random() * fortunes.length);
+          fortuneText.textContent = fortunes[randomIndex];
+          
+          // Show fortune
+          fortuneText.classList.add("is-visible");
+          
+        }, 2000); // 2 seconds
+        
+        
+        // 3. After 7 seconds total, reset everything
+        setTimeout(function() {
+          // Hide fortune
+          fortuneText.classList.remove("is-visible");
+          
+          // Show mist
+          mistContainer.classList.remove("is-hidden");
+          mistContainer.classList.remove("is-swirling");
+          
+          // Reset button
+          isBusy = false;
+          fortuneButton.disabled = false;
+          
+        }, 7000); // 7 seconds total (2s swirl + 5s display)
+        
+      });
+      
+    });
+  </script>
+  
+</body>
+</html>
